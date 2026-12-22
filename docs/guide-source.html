@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>MindPing — Guide du projet</title>
+<style>
+  :root { color-scheme: light; --ink:#1d2833; --soft:#5a6773; --line:#d5dde3; --accent:#2c55c7; --paper:#f3f6f8; --right:#2e7d5b; --wrong:#b3412e; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--ink); font: 10.5pt/1.55 'Segoe UI', system-ui, sans-serif; background:#fff; }
+  h1,h2,h3 { font-family: 'Palatino Linotype', Palatino, Georgia, serif; line-height:1.2; color:var(--ink); }
+  h2 { font-size: 19pt; margin: 0 0 10px; padding-top: 4px; border-bottom: 2px solid var(--accent); padding-bottom: 6px; break-after: avoid; }
+  h3 { font-size: 13pt; margin: 20px 0 6px; break-after: avoid; }
+  p, li { max-width: 46em; }
+  /* Keep an intro sentence on the same page as the code excerpt it introduces. */
+  p:has(+ pre.code), p:has(+ figure.code) { break-after: avoid; }
+  p { margin: 6px 0 8px; }
+  ul, ol { margin: 6px 0 10px; padding-left: 22px; }
+  li { margin: 3px 0; }
+  code { font: 9pt Consolas, 'Cascadia Mono', monospace; background: var(--paper); padding: 1px 4px; border-radius: 3px; }
+  section.chap { break-before: page; }
+  figure.code { margin: 10px 0 14px; border:1px solid var(--line); border-radius:6px; overflow:hidden; break-inside: avoid; }
+  figure.code figcaption { font: 8.5pt Consolas, monospace; background: var(--paper); color: var(--soft); padding: 5px 10px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }
+  figure.code pre { margin:0; padding: 9px 11px; font: 8.4pt/1.38 Consolas, 'Cascadia Mono', monospace; white-space: pre-wrap; word-break: break-word; background:#fbfcfd; }
+  pre.plain { font: 8.4pt/1.25 Consolas, monospace; background: var(--paper); border-radius:6px; padding: 10px 12px; white-space: pre; break-inside: avoid; margin: 10px 0 14px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; font-size: 9.6pt; line-height: 1.4; break-inside: auto; }
+  th, td { text-align:left; vertical-align: top; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+  th { background: var(--paper); font-weight: 600; }
+  tr { break-inside: avoid; }
+  .note { border-left: 3px solid var(--accent); background: #eef2fb; padding: 8px 12px; margin: 10px 0 14px; border-radius: 0 6px 6px 0; break-inside: avoid; }
+  .note.warn { border-color: var(--wrong); background: #fbeeeb; }
+  .why { color: var(--soft); }
+  .step { display:inline-block; background: var(--accent); color:#fff; border-radius: 4px; padding: 0 7px; font-size: 9pt; margin-right: 6px; font-family: 'Segoe UI', sans-serif; vertical-align: 2px; }
+  /* Cover */
+  .cover { height: 250mm; display:flex; flex-direction:column; justify-content:center; padding: 0 10mm; }
+  .cover img.logo { width: 96px; }
+  .cover h1 { font-size: 40pt; margin: 18px 0 6px; }
+  .cover .sub { font-size: 15pt; color: var(--soft); margin: 0 0 26px; font-family: 'Palatino Linotype', Georgia, serif; }
+  .cover .shots { display:flex; gap: 10px; margin-top: 26px; }
+  .cover .shots img { width: 31%; border-radius: 6px; border: 1px solid var(--line); }
+  .toc { columns: 2; column-gap: 24px; padding-left: 18px; }
+  .toc li { break-inside: avoid; }
+  .flow { counter-reset: f; list-style: none; padding-left: 0; }
+  .flow li { counter-increment: f; position: relative; padding-left: 30px; margin: 6px 0; }
+  .flow li::before { content: counter(f); position:absolute; left:0; top:1px; width:20px; height:20px; border-radius:50%; background: var(--accent); color:#fff; font-size: 9pt; display:grid; place-items:center; }
+  .shot { width: 40%; border: 1px solid var(--line); border-radius: 6px; }
+  .shots2 { display:flex; justify-content:center; gap: 4%; margin: 10px 0; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============ COUVERTURE ============ -->
+<div class="cover">
+  <img class="logo" src="../assets/icon.png" alt="" />
+  <h1>MindPing</h1>
+  <p class="sub">Guide du projet : comment l'application est construite, étape par étape</p>
+  <p>Ce document explique comment MindPing a été réalisé : le rôle de chaque dossier et de chaque fichier, le fonctionnement interne, et les étapes de construction avec des extraits du vrai code. Il se termine par les tests, la création de l'installateur et la publication.</p>
+  <ol class="toc">
+    <li>Présentation du projet</li>
+    <li>Technologies utilisées</li>
+    <li>Architecture</li>
+    <li>Arborescence : rôle de chaque fichier</li>
+    <li>Étape 1 — Initialiser le projet</li>
+    <li>Étape 2 — Le stockage (store.js)</li>
+    <li>Étape 3 — L'API Groq (groq.js)</li>
+    <li>Étape 4 — Le moteur (scheduler.js)</li>
+    <li>Étape 5 — Le processus principal (main.js)</li>
+    <li>Étape 6 — Le pont sécurisé (preload.js)</li>
+    <li>Étape 7 — Les fenêtres (renderer/)</li>
+    <li>Étape 8 — Les icônes</li>
+    <li>Flux complet d'une question</li>
+    <li>Tests</li>
+    <li>Installateur et publication</li>
+    <li>Dépannage</li>
+  </ol>
+  <div class="shots">
+    <img src="screenshots/settings.png" alt="" />
+    <img src="screenshots/quiz.png" alt="" />
+    <img src="screenshots/quiz-answered.png" alt="" />
+  </div>
+</div>
+
+<!-- ============ 1. PRÉSENTATION ============ -->
+<section class="chap">
+<h2>1. Présentation du projet</h2>
+<h3>Le problème</h3>
+<p>Le « brain rot », c'est le temps perdu à faire défiler des vidéos courtes sans rien retenir. L'idée de MindPing : remplacer ces moments par une petite dose d'apprentissage, <b>une question par heure</b>, envoyée directement par le système.</p>
+
+<h3>Ce que fait l'application</h3>
+<ol class="flow">
+  <li>L'utilisateur entre sa <b>clé API Groq</b> et le <b>nom du modèle</b> (par exemple <code>llama-3.3-70b-versatile</code>).</li>
+  <li>Il choisit un <b>sujet</b> : « Photosynthèse », « Histoire romaine », « Les jointures SQL »…</li>
+  <li>MindPing demande à l'IA d'<b>évaluer la taille du sujet</b>. Un sujet <i>étroit</i> donne 10 à 15 questions, un sujet <i>moyen</i> 20 à 30 et un sujet <i>large</i> 40 à 60.</li>
+  <li>L'IA génère des <b>QCM</b> (4 choix, une seule bonne réponse, une explication), par lots de 10.</li>
+  <li>Une <b>notification système</b> affiche la question. Un clic ouvre une petite fenêtre de quiz.</li>
+  <li>L'utilisateur répond et voit tout de suite si c'est juste, avec l'explication.</li>
+  <li>La question suivante arrive <b>1 heure après la réponse</b>.</li>
+  <li>À tout moment, il peut <b>mettre en pause</b>, <b>reprendre</b> ou <b>changer de sujet</b>.</li>
+</ol>
+
+<h3>Les choix importants</h3>
+<table>
+  <tr><th>Décision</th><th>Pourquoi</th></tr>
+  <tr><td>Application de bureau <b>Electron</b>, dans la barre des tâches (tray)</td><td>Les notifications sont natives sur Windows, macOS et Linux. L'application tourne en arrière-plan sans fenêtre ouverte.</td></tr>
+  <tr><td>Clic sur la notification → <b>fenêtre de quiz</b></td><td>Les boutons dans les notifications sont limités (2 maximum sur macOS). Une fenêtre fonctionne pareil partout.</td></tr>
+  <tr><td>Chaque utilisateur met <b>sa propre clé</b> et son modèle</td><td>Aucun serveur à payer ni à maintenir, et l'application peut être publiée sans risque pour une clé personnelle.</td></tr>
+  <tr><td>« 1 h <b>après la réponse</b> », et non « toutes les heures fixes »</td><td>Les questions ne s'accumulent pas si l'utilisateur est absent.</td></tr>
+</table>
+</section>
+
+<!-- ============ 2. TECHNOLOGIES ============ -->
+<section class="chap">
+<h2>2. Technologies utilisées</h2>
+<table>
+  <tr><th>Technologie</th><th>Rôle dans MindPing</th></tr>
+  <tr><td><b>Node.js 22</b></td><td>L'environnement JavaScript qui exécute la partie « serveur » de l'application.</td></tr>
+  <tr><td><b>Electron 33</b></td><td>Il crée une application de bureau avec HTML, CSS et JavaScript, et fournit le tray, les notifications, les fenêtres et le chiffrement.</td></tr>
+  <tr><td><b>HTML / CSS / JavaScript pur</b></td><td>Les interfaces n'utilisent aucun framework (pas de React) ni étape de compilation, pour rester simple.</td></tr>
+  <tr><td><b>API Groq</b></td><td>Un service d'IA très rapide. Son endpoint <code>/openai/v1/chat/completions</code> est compatible OpenAI, avec un « mode JSON ».</td></tr>
+  <tr><td><b>safeStorage</b> (Electron)</td><td>Il chiffre la clé API avec le trousseau du système (DPAPI sous Windows, Keychain sous macOS).</td></tr>
+  <tr><td><b>electron-builder</b></td><td>Il fabrique les installateurs : <code>.exe</code> (NSIS), <code>.dmg</code> et <code>.AppImage</code>.</td></tr>
+  <tr><td><b>electron-updater</b></td><td>Il met à jour l'application automatiquement depuis les GitHub Releases.</td></tr>
+  <tr><td><b>GitHub Actions</b></td><td>Il compile les 3 systèmes et publie la release à chaque tag <code>v*</code>.</td></tr>
+  <tr><td><b>node:test</b></td><td>Le lanceur de tests intégré à Node, sans dépendance en plus.</td></tr>
+</table>
+</section>
+
+<!-- ============ 3. ARCHITECTURE ============ -->
+<section class="chap">
+<h2>3. Architecture</h2>
+<p>Une application Electron a <b>deux types de processus</b> :</p>
+<ul>
+  <li>Le <b>processus principal</b> (main) : du Node.js qui a tous les droits (fichiers, réseau, notifications). C'est le « cerveau » de l'application.</li>
+  <li>Les <b>processus de rendu</b> (renderer) : chaque fenêtre est une page web isolée, <b>sans accès à Node.js</b>, pour la sécurité.</li>
+</ul>
+<p>Les deux communiquent par <b>IPC</b> (Inter-Process Communication), à travers un fichier pont : <code>preload.js</code>.</p>
+<pre class="plain">┌──────────────── Processus principal (Node.js) ────────────────┐
+│                                                               │
+│  main.js  ── tray, fenêtres, notifications, handlers IPC      │
+│    │                                                          │
+│    ├── scheduler.js ── moteur : sujet, minuterie, file de QCM │
+│    │      ├── groq.js  ──── HTTPS ────►  API Groq             │
+│    │      └── store.js ──  fichier JSON + clé chiffrée        │
+│    │                                                          │
+│    └── preload.js ── expose window.mindping (contextBridge)   │
+└──────────────────────────────┬────────────────────────────────┘
+                               │  IPC (invoke / événements)
+            ┌──────────────────┴──────────────────┐
+            ▼                                     ▼
+  renderer/settings.html + .js          renderer/quiz.html + .js
+  clé, modèle, sujet, progression       1 question, 4 choix, correction</pre>
+<p>Chaque fichier a <b>une seule responsabilité</b> :</p>
+<ul>
+  <li><code>groq.js</code> ne sait que parler à l'IA.</li>
+  <li><code>store.js</code> ne sait que sauvegarder.</li>
+  <li><code>scheduler.js</code> contient toute la logique d'apprentissage, sans connaître les fenêtres.</li>
+  <li><code>main.js</code> relie le tout à Electron.</li>
+</ul>
+<p>Grâce à ce découpage, on peut <b>tester le moteur sans Electron</b> (voir la section Tests).</p>
+</section>
+
+<!-- ============ 4. ARBORESCENCE ============ -->
+<section class="chap">
+<h2>4. Arborescence : rôle de chaque dossier et fichier</h2>
+<pre class="plain">MindPing/
+├── package.json              ← identité du projet, scripts, config de build
+├── package-lock.json         ← versions exactes des dépendances (généré)
+├── README.md                 ← présentation pour GitHub
+├── LICENSE                   ← licence MIT
+├── .gitignore                ← fichiers à ne pas mettre sur Git
+├── src/                      ← code du processus principal
+│   ├── main.js               ← point d'entrée Electron
+│   ├── preload.js            ← pont sécurisé fenêtres ↔ main
+│   ├── scheduler.js          ← moteur d'apprentissage
+│   ├── groq.js               ← appels à l'API Groq
+│   └── store.js              ← sauvegarde + chiffrement
+├── renderer/                 ← interfaces (pages web)
+│   ├── settings.html / .js   ← fenêtre principale
+│   ├── quiz.html / .js       ← fenêtre de question
+│   └── styles.css            ← design commun (clair/sombre)
+├── assets/                   ← icônes de l'app et du tray
+├── tools/
+│   ├── make-icons.js         ← dessine les icônes PNG
+│   └── build-guide.js        ← génère ce PDF
+├── test/engine.test.js       ← tests du moteur
+├── docs/                     ← ce guide + captures d'écran
+└── .github/workflows/release.yml  ← compilation et publication auto</pre>
+
+<table>
+  <tr><th style="width:30%">Fichier / dossier</th><th>Rôle</th></tr>
+  <tr><td><code>package.json</code></td><td>Il déclare le nom (MindPing), la version, le point d'entrée (<code>src/main.js</code>) et les scripts (<code>start</code>, <code>dev</code>, <code>test</code>, <code>dist</code>). Le bloc <code>build</code> configure electron-builder : l'appId, les cibles Windows, Mac et Linux, et la publication GitHub.</td></tr>
+  <tr><td><code>src/main.js</code></td><td>Il démarre l'application. Il empêche une deuxième instance, crée l'icône du tray et son menu, ouvre et ferme les fenêtres, affiche les notifications et répond aux demandes des fenêtres (IPC).</td></tr>
+  <tr><td><code>src/preload.js</code></td><td>Il s'exécute avant chaque page. Il expose une petite liste de fonctions sûres (<code>window.mindping.startTopic()</code>…) au lieu de donner tout Node.js à la page.</td></tr>
+  <tr><td><code>src/scheduler.js</code></td><td>C'est le cœur de l'application. Il démarre un sujet, tient une réserve de questions, vérifie chaque minute si une question est due, et gère la réponse, la pause, la reprise, le changement de sujet et la fin du sujet.</td></tr>
+  <tr><td><code>src/groq.js</code></td><td>Il construit les prompts, appelle l'API, lit le JSON renvoyé et <b>valide</b> chaque question.</td></tr>
+  <tr><td><code>src/store.js</code></td><td>Il lit et écrit <code>mindping-state.json</code> dans le dossier de données de l'utilisateur, chiffre la clé et fournit un « état public » sans la clé pour les fenêtres.</td></tr>
+  <tr><td><code>renderer/settings.*</code></td><td>C'est la fenêtre principale : connexion Groq, choix du sujet, barre de progression, boutons (Répondre, Pause, Reprendre, Changer de sujet) et historique.</td></tr>
+  <tr><td><code>renderer/quiz.*</code></td><td>Elle affiche une question et ses 4 réponses, envoie le choix, puis montre la correction et l'heure de la prochaine question.</td></tr>
+  <tr><td><code>renderer/styles.css</code></td><td>C'est le design, avec des variables de couleur pour les thèmes clair et sombre.</td></tr>
+  <tr><td><code>assets/</code></td><td>Il contient <code>icon.png</code> (l'application et l'installateur), <code>tray.png</code> (Windows et Linux) et <code>trayTemplate.png</code> (la barre de menus macOS).</td></tr>
+  <tr><td><code>test/</code></td><td>Il contient les tests automatiques du moteur.</td></tr>
+  <tr><td><code>.github/workflows/</code></td><td>Il contient le pipeline CI/CD qui compile et publie les installateurs.</td></tr>
+  <tr><td><code>node_modules/</code>, <code>dist/</code></td><td>Ils sont générés (dépendances et installateurs) et ne sont jamais mis sur Git.</td></tr>
+</table>
+</section>
+
+<!-- ============ ÉTAPE 1 ============ -->
+<section class="chap">
+<h2><span class="step">Étape 1</span> Initialiser le projet</h2>
+<p>On crée le dossier, puis on installe Electron et les outils de build :</p>
+<pre class="plain">npm init -y
+npm install electron-updater
+npm install --save-dev electron electron-builder cross-env</pre>
+<p><b>Les dépendances</b> (<code>dependencies</code>) partent dans l'application finale. <b>Les dépendances de développement</b> (<code>devDependencies</code>) ne servent qu'à développer et compiler.</p>
+<p>Ensuite on configure <code>package.json</code>. Le champ <code>main</code> indique à Electron quel fichier lancer, et les scripts donnent des raccourcis :</p>
+<pre class="code" data-file="package.json" data-start="&quot;scripts&quot;" data-end="  },"></pre>
+<ul>
+  <li><code>npm start</code> lance l'application normalement.</li>
+  <li><code>npm run dev</code> la lance avec un intervalle d'<b>1 minute</b> au lieu d'1 heure, grâce à la variable <code>LEARN_INTERVAL_MS</code>. C'est indispensable pour tester sans attendre.</li>
+  <li><code>npm test</code> lance les tests, et <code>npm run dist</code> crée l'installateur Windows.</li>
+</ul>
+</section>
+
+<!-- ============ ÉTAPE 2 ============ -->
+<section class="chap">
+<h2><span class="step">Étape 2</span> Le stockage : <code>src/store.js</code></h2>
+<p>Toutes les données tiennent dans <b>un seul objet</b>, sauvegardé en JSON dans le dossier de l'utilisateur (<code>%APPDATA%/MindPing</code> sous Windows). Voici l'état par défaut :</p>
+<pre class="code" data-file="src/store.js" data-start="const DEFAULT_STATE" data-end="=};"></pre>
+<h3>Sauvegarde atomique</h3>
+<p>On écrit d'abord dans un fichier temporaire, puis on le <b>renomme</b>. Un renommage est instantané : si l'ordinateur s'éteint en pleine écriture, l'ancien fichier reste intact.</p>
+<pre class="code" data-file="src/store.js" data-start="function save()" data-end="=}"></pre>
+<h3>Chiffrement de la clé API</h3>
+<p><code>safeStorage</code> utilise le coffre-fort du système d'exploitation. Le fichier JSON ne contient donc jamais la clé en clair.</p>
+<pre class="code" data-file="src/store.js" data-start="function setApiKey" data-end="=}"></pre>
+<div class="note">La fonction <code>publicState()</code> renvoie aux fenêtres seulement <code>hasApiKey: true/false</code>, jamais la clé elle-même. Même si une page web était compromise, elle ne pourrait pas lire la clé.</div>
+</section>
+
+<!-- ============ ÉTAPE 3 ============ -->
+<section class="chap">
+<h2><span class="step">Étape 3</span> L'API Groq : <code>src/groq.js</code></h2>
+<h3>Une fonction d'appel générique</h3>
+<p>Groq est compatible avec le format OpenAI. On envoie une liste de messages (<code>system</code> pour les consignes, <code>user</code> pour la demande) et on active <code>response_format: json_object</code>, ce qui oblige le modèle à répondre en JSON valide.</p>
+<pre class="code" data-file="src/groq.js" data-start="async function chat" data-end="=}"></pre>
+<h3>Évaluer la taille du sujet (<code>planTopic</code>)</h3>
+<p>Le premier appel demande au modèle un « plan » : un titre propre, la <b>largeur</b> du sujet, un nombre de questions et des sous-thèmes. On ne fait pas aveuglément confiance au modèle : le code <b>borne</b> le nombre selon la largeur.</p>
+<pre class="code" data-file="src/groq.js" data-start="const BREADTH_RANGES" data-end="=};"></pre>
+<pre class="code" data-file="src/groq.js" data-start="const breadth = BREADTH_RANGES" data-end="const count"></pre>
+<p>Exemple : si le modèle dit « narrow » et propose 99 questions, on garde 15.</p>
+<h3>Générer les QCM par lots (<code>generateBatch</code>)</h3>
+<p>On génère <b>10 questions à la fois</b>, pas 60 d'un coup. Les réponses restent courtes et ne dépassent pas la limite de tokens, et le premier lot arrive vite. Le prompt contient les questions déjà posées, pour éviter les répétitions, et la progression, pour aller du simple au difficile.</p>
+<h3>Valider chaque question</h3>
+<p>Un LLM peut se tromper : 3 options au lieu de 4, un index de réponse invalide, des doublons… Chaque question passe donc par un contrôle, et les mauvaises sont <b>ignorées</b> :</p>
+<pre class="code" data-file="src/groq.js" data-start="function validQuestion" data-end="=}"></pre>
+</section>
+
+<!-- ============ ÉTAPE 4 ============ -->
+<section class="chap">
+<h2><span class="step">Étape 4</span> Le moteur : <code>src/scheduler.js</code></h2>
+<h3>Les constantes de temps</h3>
+<pre class="code" data-file="src/scheduler.js" data-start="const INTERVAL_MS" data-end="const LOW_BUFFER"></pre>
+<p>On ne programme <b>pas</b> un seul <code>setTimeout</code> d'une heure, car il est perdu si l'ordinateur se met en veille ou si l'application redémarre. On garde plutôt l'heure prévue (<code>nextDueAt</code>) dans le fichier, et une <b>vérification toutes les minutes</b> compare cette heure à l'heure actuelle.</p>
+<h3>Le « tick » : la vérification de chaque minute</h3>
+<p>Dans l'ordre, le tick fait ceci :</p>
+<ul>
+  <li>Il ne fait rien si l'application n'est pas en état <code>running</code>, par exemple en pause.</li>
+  <li>Si une question attend déjà une réponse, il envoie au plus un <b>rappel par heure</b>. Les notifications ne s'empilent pas.</li>
+  <li>Si l'heure n'est pas encore venue, il prépare simplement des questions en réserve.</li>
+  <li>Sinon, il prend la prochaine question non répondue et envoie la notification. S'il n'en reste plus, le sujet est terminé.</li>
+</ul>
+<pre class="code" data-file="src/scheduler.js" data-start="async function tick" data-end="=}"></pre>
+<h3>La réserve de questions (<code>ensureBuffer</code>)</h3>
+<p>Quand il reste moins de 3 questions prêtes, on demande le lot suivant <b>en arrière-plan</b>. La notification n'attend donc jamais le réseau. Une « promesse-verrou » empêche deux requêtes simultanées :</p>
+<pre class="code" data-file="src/scheduler.js" data-start="async function ensureBuffer" data-end="=  }"></pre>
+<h3>La règle « 1 heure après la réponse »</h3>
+<pre class="code" data-file="src/scheduler.js" data-start="function answer(" data-end="st.nextDueAt"></pre>
+<h3>Pause, reprise, changement de sujet</h3>
+<pre class="code" data-file="src/scheduler.js" data-start="function resume" data-end="=}"></pre>
+<p>À la <b>reprise</b>, la question suivante arrive après environ 1 minute. Au <b>changement de sujet</b>, <code>archiveCurrent()</code> range le score de l'ancien sujet dans l'historique avant de tout remettre à zéro.</p>
+</section>
+
+<!-- ============ ÉTAPE 5 ============ -->
+<section class="chap">
+<h2><span class="step">Étape 5</span> Le processus principal : <code>src/main.js</code></h2>
+<h3>Une seule instance et l'identifiant Windows</h3>
+<pre class="code" data-file="src/main.js" data-start="if (!app.requestSingleInstanceLock" data-end="setAppUserModelId"></pre>
+<p>Si l'utilisateur relance MindPing, on réaffiche la fenêtre existante au lieu d'ouvrir une deuxième copie. Sous Windows, <code>setAppUserModelId</code> est <b>obligatoire</b> pour que les notifications s'affichent avec le bon nom.</p>
+<h3>Des fenêtres sécurisées</h3>
+<pre class="code" data-file="src/main.js" data-start="    webPreferences: {" data-end="    },"></pre>
+<ul>
+  <li><code>contextIsolation</code> : la page et le preload ne partagent pas les mêmes variables.</li>
+  <li><code>nodeIntegration: false</code> : la page ne peut pas faire <code>require('fs')</code>.</li>
+  <li><code>sandbox</code> : la page tourne dans le bac à sable de Chromium.</li>
+</ul>
+<h3>Fermer revient à cacher</h3>
+<pre class="code" data-file="src/main.js" data-start="// Closing hides to tray" data-end="  });"></pre>
+<h3>Les notifications</h3>
+<pre class="code" data-file="src/main.js" data-start="function notify(" data-end="=}"></pre>
+<p>On garde une référence à chaque notification dans un <code>Set</code>. Sans cela, le ramasse-miettes de JavaScript peut la détruire, et le <b>clic ne fait plus rien</b>, un piège classique d'Electron.</p>
+<h3>Les handlers IPC</h3>
+<p>Chaque action d'une fenêtre est un « canal » nommé. Une petite fonction emballe les erreurs, pour que la page reçoive toujours <code>{ok, data}</code> ou <code>{ok:false, error}</code> :</p>
+<pre class="code" data-file="src/main.js" data-start="const handle = (channel" data-end="=  });"></pre>
+</section>
+
+<!-- ============ ÉTAPE 6 ============ -->
+<section class="chap">
+<h2><span class="step">Étape 6</span> Le pont sécurisé : <code>src/preload.js</code></h2>
+<p>Ce fichier s'exécute avant la page et dispose d'un accès limité à Electron. Avec <code>contextBridge</code>, il crée l'objet <code>window.mindping</code> : c'est <b>la seule chose</b> que les pages peuvent utiliser.</p>
+<pre class="code" data-file="src/preload.js" data-start="async function call" data-end="=});"></pre>
+<div class="note">Exemple : quand on clique sur « Start learning », <code>settings.js</code> appelle <code>window.mindping.startTopic("Photosynthèse")</code>. Cet appel déclenche <code>ipcRenderer.invoke('topic:start')</code>, que <code>main.js</code> reçoit, puis <code>main.js</code> appelle <code>scheduler.startTopic()</code>.</div>
+</section>
+
+<!-- ============ ÉTAPE 7 ============ -->
+<section class="chap">
+<h2><span class="step">Étape 7</span> Les fenêtres : <code>renderer/</code></h2>
+<div class="shots2">
+  <img class="shot" src="screenshots/settings.png" alt="" />
+  <img class="shot" src="screenshots/quiz-answered.png" alt="" />
+</div>
+<div class="note">Chaque page a une <b>Content-Security-Policy</b> (<code>script-src 'self'</code>) : seul le code du projet peut s'exécuter, même si l'IA renvoyait du HTML ou un script dans une question. En plus, le texte est toujours inséré avec <code>textContent</code>, jamais avec <code>innerHTML</code>.</div>
+<h3>Le design (<code>styles.css</code>)</h3>
+<p>L'idée visuelle est une <b>fiche de révision</b>, avec une police serif pour lire la question. Il n'y a qu'une couleur d'accent (bleu encre), plus le vert pour « juste » et le rouge brique pour « faux ». Toutes les couleurs sont des variables, redéfinies pour le thème sombre :</p>
+<pre class="code" data-file="renderer/styles.css" data-start=":root {" data-end="=}"></pre>
+<h3>La barre de progression (<code>settings.js</code>)</h3>
+<p>Il y a un petit trait par question prévue : vert si juste, rouge si faux, bleu pour la question en attente.</p>
+<pre class="code" data-file="renderer/settings.js" data-start="async function renderTicks" data-end="=}"></pre>
+<h3>Répondre (<code>quiz.js</code>)</h3>
+<p>La bonne réponse <b>n'est jamais envoyée à la fenêtre avant</b> que l'utilisateur ait répondu : <code>getQuestion()</code> la masque. Après le choix, le moteur renvoie la correction :</p>
+<pre class="code" data-file="renderer/quiz.js" data-start="async function choose" data-end="=}"></pre>
+<p>Raccourcis clavier : les touches A à D ou 1 à 4 répondent, et Échap ferme la fenêtre.</p>
+<pre class="code" data-file="renderer/quiz.js" data-start="// Keyboard" data-end="=});"></pre>
+</section>
+
+<!-- ============ ÉTAPE 8 ============ -->
+<section class="chap">
+<h2><span class="step">Étape 8</span> Les icônes : <code>tools/make-icons.js</code></h2>
+<p>Pour éviter un logiciel de dessin, les icônes sont <b>dessinées par du code</b> : un point entouré de deux anneaux (un « ping »). Le script calcule chaque pixel, l'adoucit (anti-aliasing 4×4) et écrit le fichier PNG lui-même avec <code>zlib</code>.</p>
+<pre class="plain">node tools/make-icons.js</pre>
+<p>Il produit <code>icon.png</code> (512 px, pour l'application et l'installateur), <code>tray.png</code> (32 px) et <code>trayTemplate.png</code> (noir sur transparent, le format attendu par la barre de menus macOS).</p>
+
+<h2 style="margin-top:28px">Flux complet d'une question</h2>
+<ol class="flow">
+  <li><b>settings.js</b> : l'utilisateur tape un sujet → <code>mindping.startTopic()</code>.</li>
+  <li><b>preload.js → main.js</b> : le canal IPC <code>topic:start</code> est reçu.</li>
+  <li><b>scheduler.startTopic</b> passe l'état à <code>planning</code>, puis <b>groq.planTopic</b> fixe la taille et les sous-thèmes.</li>
+  <li><b>ensureBuffer → groq.generateBatch</b> : 10 questions sont validées puis sauvegardées par <b>store</b>.</li>
+  <li>L'état passe à <code>running</code> avec <code>nextDueAt = maintenant</code>, et <b>tick()</b> envoie la première notification.</li>
+  <li>L'utilisateur clique sur la notification → <b>main.openQuiz(id)</b> → <b>quiz.js</b> demande la question (sans la réponse).</li>
+  <li>L'utilisateur clique sur B → <b>scheduler.answer</b> corrige, puis <code>nextDueAt = maintenant + 1 h</code>.</li>
+  <li>Toutes les minutes, <b>tick()</b> vérifie l'heure. La réserve est complétée en arrière-plan.</li>
+  <li>Quand toutes les questions ont une réponse, une notification affiche « Topic complete » avec le score, puis propose un nouveau sujet ou 10 questions de plus.</li>
+</ol>
+</section>
+
+<!-- ============ TESTS ============ -->
+<section class="chap">
+<h2>Tests</h2>
+<h3>Tests automatiques</h3>
+<p>Le moteur est testé <b>sans Electron et sans Internet</b>. On remplace le module <code>electron</code> par un faux, et <code>fetch</code> par une fausse API Groq qui renvoie des questions prévisibles (plus une question invalide, pour vérifier qu'elle est rejetée) :</p>
+<pre class="code" data-file="test/engine.test.js" data-start="test('answer: grades" data-end="=});"></pre>
+<p>Les 7 tests vérifient les points suivants :</p>
+<ul>
+  <li>la clé est chiffrée et n'est jamais exposée ;</li>
+  <li>le nombre de questions est borné selon la largeur du sujet ;</li>
+  <li>les questions invalides sont rejetées ;</li>
+  <li>la question suivante arrive 1 h après la réponse ;</li>
+  <li>la bonne réponse reste cachée avant la réponse ;</li>
+  <li>la pause et la reprise fonctionnent ;</li>
+  <li>le sujet se termine, et le changement de sujet archive l'ancien.</li>
+</ul>
+<pre class="plain">npm test</pre>
+<h3>Test manuel</h3>
+<ol>
+  <li><code>npm run dev</code>, puis coller la clé Groq et le modèle → <b>Test connection</b> → <b>Save</b>.</li>
+  <li>Taper « Photosynthèse » → <b>Start learning</b>. Une notification arrive.</li>
+  <li>Cliquer dessus, répondre : la correction s'affiche, et la question suivante arrive environ 1 minute après.</li>
+  <li>Essayer <b>Pause</b> (plus aucune notification), puis <b>Resume</b> et <b>Change topic</b>.</li>
+  <li>Quitter depuis le tray puis relancer : la progression est conservée.</li>
+</ol>
+</section>
+
+<!-- ============ PUBLICATION ============ -->
+<section class="chap">
+<h2>Installateur et publication</h2>
+<h3>Créer l'installateur Windows en local</h3>
+<pre class="plain">npm run dist
+→ dist/MindPing Setup 1.0.0.exe</pre>
+<p>electron-builder lit le bloc <code>build</code> de <code>package.json</code> : l'appId <code>com.mindping.app</code>, la cible NSIS, l'icône et les fichiers à inclure (sans les tests ni les outils).</p>
+<h3>Publication automatique avec GitHub Actions</h3>
+<pre class="code" data-file=".github/workflows/release.yml" data-start="on:" data-end="GH_TOKEN"></pre>
+<p>Pour publier une nouvelle version :</p>
+<ol>
+  <li>Changer <code>"version"</code> dans <code>package.json</code> (par exemple <code>1.1.0</code>), puis faire un commit.</li>
+  <li>Exécuter <code>git tag v1.1.0</code> puis <code>git push origin v1.1.0</code>.</li>
+  <li>GitHub compile sur Windows, macOS et Linux, lance les tests, puis attache les installateurs à une <b>Release</b>.</li>
+  <li>Les applications déjà installées détectent la mise à jour grâce à <code>electron-updater</code>.</li>
+</ol>
+<div class="note warn">Les installateurs ne sont <b>pas signés</b> (la signature de code est payante). Au premier lancement, Windows affiche « Windows a protégé votre ordinateur » : il faut cliquer sur <i>Informations complémentaires → Exécuter quand même</i>. Sur macOS, il faut faire clic droit → <i>Ouvrir</i>. Plus tard, il sera possible de publier sur le Microsoft Store (cible <code>appx</code>, compte développeur payant).</div>
+</section>
+
+<!-- ============ DÉPANNAGE ============ -->
+<section class="chap">
+<h2>Dépannage</h2>
+<table>
+  <tr><th style="width:32%">Problème</th><th>Cause probable et solution</th></tr>
+  <tr><td>« Groq: Invalid API Key »</td><td>La clé est mal copiée ou a été révoquée. Créez-en une nouvelle sur <code>console.groq.com/keys</code>, collez-la, puis faites Save.</td></tr>
+  <tr><td>« The model … does not exist »</td><td>Le nom du modèle est incorrect ou le modèle a été retiré. Vérifiez la liste sur <code>console.groq.com/docs/models</code>.</td></tr>
+  <tr><td>« did not return valid JSON »</td><td>Certains petits modèles gèrent mal le mode JSON. Choisissez un modèle plus grand, comme <code>llama-3.3-70b-versatile</code>.</td></tr>
+  <tr><td>« Rate limit reached »</td><td>La limite gratuite de Groq est atteinte. MindPing réessaie tout seul au tick suivant.</td></tr>
+  <tr><td>Aucune notification sous Windows</td><td>Allez dans Paramètres → Système → Notifications. Vérifiez que MindPing est autorisé et que le mode « Ne pas déranger » est désactivé. En développement, le nom affiché peut être « Electron ».</td></tr>
+  <tr><td>Le clic sur la notification ne fait rien</td><td>Ouvrez MindPing depuis le tray et cliquez sur « Answer now ». La question en attente s'ouvre.</td></tr>
+  <tr><td>Où sont mes données ?</td><td>Dans <code>%APPDATA%/MindPing/mindping-state.json</code> sous Windows. Supprimer ce fichier remet l'application à zéro.</td></tr>
+</table>
+<h3>Pistes d'amélioration</h3>
+<ul>
+  <li>Répétition espacée : reposer plus tard les questions ratées.</li>
+  <li>Choisir l'intervalle (30 min, 1 h, 2 h) et des heures calmes (pas de question la nuit).</li>
+  <li>Exporter les questions ratées en fiches de révision.</li>
+  <li>Interface en français et en anglais.</li>
+</ul>
+</section>
+
+</body>
+</html>
