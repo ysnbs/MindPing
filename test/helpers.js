@@ -5,7 +5,7 @@ const os = require('os');
 const fs = require('fs');
 const path = require('path');
 
-function setup({ preState } = {}) {
+function setup({ preState, useEnvInterval = true } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mindping-test-'));
   if (preState) fs.writeFileSync(path.join(tmp, 'mindping-state.json'), JSON.stringify(preState));
 
@@ -49,7 +49,8 @@ function setup({ preState } = {}) {
     return res || defaultHandler(kind);
   };
 
-  process.env.LEARN_INTERVAL_MS = '60000';
+  if (useEnvInterval) process.env.LEARN_INTERVAL_MS = '60000';
+  else delete process.env.LEARN_INTERVAL_MS; // use the user's "New question every" setting
   const store = require('../src/store');
   const scheduler = require('../src/scheduler');
   const groq = require('../src/groq');

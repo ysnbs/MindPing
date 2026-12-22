@@ -1,11 +1,40 @@
-// scheduler.js — The learning engine: topic lifecycle, question buffer and the hourly timer.
+// scheduler.js — The learning engine: topic lifecycle, question buffer and the question timer.
 const store = require('./store');
 const groq = require('./groq');
 
-const INTERVAL_MS = Number(process.env.LEARN_INTERVAL_MS) || 60 * 60 * 1000; // 1 hour
-const TICK_MS = Math.min(60 * 1000, Math.max(5000, INTERVAL_MS / 6)); // check every minute
-const RESUME_DELAY_MS = Math.min(60 * 1000, INTERVAL_MS);
+// The delay between an answer and the next question is chosen by the user (Settings → "New question every").
+// LEARN_INTERVAL_MS (used by `npm run dev` and the tests) overrides it.
+const ENV_INTERVAL_MS = Number(process.env.LEARN_INTERVAL_MS) || 0;
+const MIN_MINUTES = 5;
+const MAX_MINUTES = 24 * 60;
+const TICK_MS = ENV_INTERVAL_MS ? Math.min(60 * 1000, Math.max(5000, ENV_INTERVAL_MS / 6)) : 30 * 1000;
 const LOW_BUFFER = 3; // fetch more questions when fewer than this remain
+
+function intervalMs() {
+  if (ENV_INTERVAL_MS) return ENV_INTERVAL_MS;
+  const m = Number(store.get().settings.intervalMinutes);
+  return (Number.isFinite(m) && m >= MIN_MINUTES && m <= MAX_MINUTES ? m : 60) * 60 * 1000;
+}
+
+const resumeDelayMs = () => Math.min(60 * 1000, intervalMs());
+
+function setIntervalMinutes(minutes) {
+  const m = Math.round(Number(minutes));
+  if (!Number.isFinite(m) || m < MIN_MINUTES || m > MAX_MINUTES) {
+    throw new Error(`Choose between ${MIN_MINUTES} minutes and 24 hours.`);
+  }
+  const old = intervalMs();
+  store.update((s) => {
+    s.settings.intervalMinutes = m;
+    // A question already scheduled moves too: it now comes <new delay> after the last answer.
+    if (!ENV_INTERVAL_MS && s.nextDueAt && s.nextDueAt > Date.now()) {
+      s.nextDueAt = Math.max(Date.now(), s.nextDueAt - old + m * 60 * 1000);
+    }
+  });
+  changed();
+  tick().catch(() => {});
+  return m;
+}
 
 let timer = null;
 let generating = null; // promise guard: only one Groq batch request at a time
@@ -125,7 +154,7 @@ async function tick() {
 
   // Question already sent but not answered: remind once per interval, never stack.
   if (s.pendingQuestionId) {
-    if (s.lastNotifiedAt && now - s.lastNotifiedAt >= INTERVAL_MS) {
+    if (s.lastNotifiedAt && now - s.lastNotifiedAt >= intervalMs()) {
       const q = s.questions.find((x) => x.id === s.pendingQuestionId);
       if (q && !q.answered) {
         store.update((st) => (st.lastNotifiedAt = now));
@@ -228,7 +257,7 @@ function answer(questionId, chosen) {
       qq.correct = chosen === qq.answerIndex;
       qq.answeredAt = Date.now();
       if (st.pendingQuestionId === questionId) st.pendingQuestionId = null;
-      st.nextDueAt = Date.now() + INTERVAL_MS; // the next one comes 1 hour after this answer
+      st.nextDueAt = Date.now() + intervalMs(); // the next one comes <chosen delay> after this answer
     });
   }
   const after = store.get();
@@ -255,7 +284,7 @@ function resume() {
     if (s.status !== 'paused') return;
     s.status = 'running';
     s.pendingQuestionId = null; // the unanswered question will simply be sent again
-    s.nextDueAt = Date.now() + RESUME_DELAY_MS;
+    s.nextDueAt = Date.now() + resumeDelayMs();
   });
   changed();
 }
@@ -305,4 +334,4 @@ function getQuestion(id) {
   return q.answered ? { ...base, answered: true, chosen: q.chosen, answerIndex: q.answerIndex, explanation: q.explanation, correct: q.correct } : base;
 }
 
-module.exports = { init, tick, startTopic, answer, pause, resume, moreQuestions, stopTopic, askNow, getQuestion, INTERVAL_MS };
+module.exports = { init, tick, startTopic, answer, pause, resume, moreQuestions, stopTopic, askNow, getQuestion, setIntervalMinutes, intervalMs };

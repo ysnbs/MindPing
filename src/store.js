@@ -12,6 +12,7 @@ const DEFAULT_STATE = {
     apiKeyPlain: false,
     model: 'llama-3.3-70b-versatile',
     openAtLogin: false,
+    intervalMinutes: 60, // delay between an answer and the next question (user setting)
   },
   topic: null, // { title, breadth, questionCount, subtopics, startedAt }
   questions: [], // [{ id, question, options[4], answerIndex, explanation, subtopic, answered, chosen, correct }]
@@ -103,6 +104,7 @@ function publicState() {
     hasApiKey: !!s.settings.apiKeyEnc,
     model: s.settings.model,
     openAtLogin: s.settings.openAtLogin,
+    intervalMinutes: s.settings.intervalMinutes,
     topic: s.topic,
     status: s.status,
     nextDueAt: s.nextDueAt,
