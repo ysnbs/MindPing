@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+    <title>MindPing</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <h1 class="wordmark">Mind<span>Ping</span></h1>
+        <p class="muted small">One question an hour instead of another scroll.</p>
+      </header>
+
+      <!-- Current topic / start a topic -->
+      <section id="topic-section" aria-live="polite">
+        <div id="no-topic">
+          <h2>What do you want to learn?</h2>
+          <label for="topic-input">Topic</label>
+          <input id="topic-input" type="text" placeholder="e.g. Photosynthesis, Roman history, SQL joins" maxlength="200" />
+          <div class="row">
+            <button id="start-btn" class="primary">Start learning</button>
+            <button id="cancel-change-btn" hidden>Keep current topic</button>
+          </div>
+          <p id="topic-msg" class="msg" role="status"></p>
+        </div>
+
+        <div id="has-topic" hidden>
+          <p class="topic-title" id="topic-title"></p>
+          <p class="meta" id="topic-meta"></p>
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+          <p class="muted small" id="score"></p>
+          <p class="status" id="status"></p>
+          <div class="row">
+            <button id="answer-btn" class="primary">Answer now</button>
+            <button id="pause-btn">Pause</button>
+            <button id="resume-btn" class="primary">Resume</button>
+            <button id="more-btn" class="primary">10 more questions</button>
+            <button id="change-btn">Change topic</button>
+          </div>
+          <p id="run-msg" class="msg" role="status"></p>
+        </div>
+      </section>
+
+      <!-- Groq connection -->
+      <section>
+        <h2>Groq connection</h2>
+        <p class="muted small">
+          MindPing uses your own Groq key. It stays encrypted on this computer.
+          <button class="link small" id="keys-link" type="button">Get a free key</button>
+        </p>
+        <label for="key-input">API key</label>
+        <input id="key-input" type="password" autocomplete="off" spellcheck="false" />
+        <label for="model-input">Model name</label>
+        <input id="model-input" type="text" spellcheck="false" placeholder="llama-3.3-70b-versatile" />
+        <div class="row">
+          <button id="save-btn" class="primary">Save</button>
+          <button id="test-btn">Test connection</button>
+        </div>
+        <p id="conn-msg" class="msg" role="status"></p>
+      </section>
+
+      <section>
+        <label class="check"><input type="checkbox" id="login-check" /> Start MindPing when I sign in</label>
+      </section>
+
+      <section id="history-section" hidden>
+        <h2>Past topics</h2>
+        <ul class="history" id="history"></ul>
+      </section>
+    </main>
+    <script src="settings.js"></script>
+  </body>
+</html>

@@ -1,0 +1,173 @@
+/* styles.css — Shared look for the Settings and Quiz windows.
+   Idea: a flashcard on cool fog paper. One ink-blue accent; moss = right, brick = wrong. */
+:root {
+  --paper: #e8edf0;
+  --card: #f8fafb;
+  --ink: #1d2833;
+  --ink-soft: #5a6773;
+  --line: #cfd8de;
+  --accent: #2c55c7;
+  --accent-ink: #ffffff;
+  --right: #2e7d5b;
+  --right-bg: #e3f1ea;
+  --wrong: #b3412e;
+  --wrong-bg: #f7e6e2;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #151b21;
+    --card: #1d252d;
+    --ink: #e4eaef;
+    --ink-soft: #94a2ae;
+    --line: #2f3a44;
+    --accent: #7c9cf5;
+    --accent-ink: #0e1420;
+    --right: #6cc59b;
+    --right-bg: #1c3329;
+    --wrong: #f08c78;
+    --wrong-bg: #3a2420;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-y: auto;
+}
+.wrap { padding: 22px 24px 28px; }
+
+h1, h2 { margin: 0; font-weight: 600; }
+.wordmark { font: 600 22px/1.1 var(--serif); letter-spacing: -0.01em; }
+.wordmark span { color: var(--accent); }
+h2 { font-size: 15px; margin-bottom: 10px; }
+p { margin: 0; }
+.muted { color: var(--ink-soft); }
+.small { font-size: 12.5px; }
+
+section { padding: 18px 0; border-top: 1px solid var(--line); }
+section:first-of-type { border-top: 0; }
+
+label { display: block; font-size: 12.5px; color: var(--ink-soft); margin: 10px 0 4px; }
+input[type='text'], input[type='password'] {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+input:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+button {
+  font: inherit;
+  font-weight: 550;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 80ms ease, background-color 120ms ease;
+}
+button:hover { background: color-mix(in srgb, var(--card) 85%, var(--ink)); }
+button:active { transform: scale(0.97); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.primary:hover { background: color-mix(in srgb, var(--accent) 88%, black); }
+button.link { border: 0; background: none; padding: 4px 0; color: var(--accent); }
+button:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+.check { display: flex; gap: 8px; align-items: center; color: var(--ink); font-size: 13.5px; margin: 0; }
+
+.msg { margin-top: 10px; font-size: 13px; }
+.msg:empty { display: none; }
+.msg.ok { color: var(--right); }
+.msg.err { color: var(--wrong); }
+
+/* ---- Settings: current topic ---- */
+.topic-title { font: 600 20px/1.25 var(--serif); }
+.meta { margin-top: 4px; color: var(--ink-soft); font-size: 13px; }
+.ticks { display: flex; flex-wrap: wrap; gap: 3px; margin: 14px 0 6px; }
+.tick { width: 9px; height: 18px; border-radius: 2px; background: var(--line); }
+.tick.right { background: var(--right); }
+.tick.wrong { background: var(--wrong); }
+.tick.now { background: var(--accent); }
+.status { margin-top: 8px; font-size: 13.5px; }
+
+.history { list-style: none; margin: 0; padding: 0; }
+.history li { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; border-bottom: 1px dashed var(--line); }
+.history li:last-child { border-bottom: 0; }
+
+/* ---- Quiz card ---- */
+.quiz { min-height: 100vh; display: flex; flex-direction: column; padding: 16px; }
+.card {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 6px 6px 10px 10px;
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+}
+.card-head { display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 12.5px; }
+.question { font: 500 21px/1.38 var(--serif); margin: 14px 0 18px; text-wrap: pretty; }
+.options { display: grid; gap: 8px; }
+.option {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 11px 12px;
+  font-weight: 450;
+  line-height: 1.4;
+  border-radius: 9px;
+}
+.option .key {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 650;
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+.option.right { background: var(--right-bg); border-color: var(--right); }
+.option.right .key { background: var(--right); border-color: var(--right); color: var(--card); }
+.option.wrong { background: var(--wrong-bg); border-color: var(--wrong); }
+.option.wrong .key { background: var(--wrong); border-color: var(--wrong); color: var(--card); }
+.options.locked .option { cursor: default; }
+.options.locked .option.right, .options.locked .option.wrong { opacity: 1; }
+.options.locked .option:not(.right):not(.wrong) { opacity: 0.6; }
+.options.locked .option:active { transform: none; }
+
+.feedback { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.verdict { font: 600 17px/1.3 var(--serif); }
+.verdict.right { color: var(--right); }
+.verdict.wrong { color: var(--wrong); }
+.explanation { margin-top: 6px; }
+.next { margin-top: 10px; }
+.feedback.enter { animation: rise 220ms ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.empty { margin: auto; text-align: center; max-width: 300px; }
+.empty p { margin: 8px 0 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

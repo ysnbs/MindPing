@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'" />
+    <title>MindPing · Quiz</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="quiz">
+      <article class="card" id="card" hidden>
+        <div class="card-head">
+          <span id="q-topic"></span>
+          <span id="q-count"></span>
+        </div>
+        <h1 class="question" id="q-text"></h1>
+        <div class="options" id="options" role="group" aria-labelledby="q-text"></div>
+
+        <div class="feedback" id="feedback" hidden aria-live="polite">
+          <p class="verdict" id="verdict"></p>
+          <p class="explanation" id="explanation"></p>
+          <p class="muted small next" id="next"></p>
+          <div class="row"><button id="close-btn" class="primary">Back to my day</button></div>
+        </div>
+      </article>
+
+      <div class="empty" id="empty" hidden>
+        <p class="topic-title">Nothing to answer right now</p>
+        <p class="muted">Your next question will arrive as a notification.</p>
+        <button id="open-settings">Open MindPing</button>
+      </div>
+    </main>
+    <script src="quiz.js"></script>
+  </body>
+</html>
