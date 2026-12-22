@@ -1,0 +1,72 @@
+{
+  "name": "mindping",
+  "productName": "MindPing",
+  "version": "1.0.0",
+  "description": "Learn any topic through hourly quiz notifications instead of doomscrolling.",
+  "main": "src/main.js",
+  "author": "MindPing",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "cross-env LEARN_INTERVAL_MS=60000 electron .",
+    "dist": "electron-builder --win",
+    "dist:all": "electron-builder -mwl",
+    "release": "electron-builder --publish always",
+    "test": "node --test \"test/**/*.test.js\"",
+    "guide": "electron tools/build-guide.js",
+    "icons": "node tools/make-icons.js"
+  },
+  "build": {
+    "appId": "com.mindping.app",
+    "productName": "MindPing",
+    "files": [
+      "src/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json",
+      "!tools",
+      "!test"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "assets/icon.png",
+      "category": "public.app-category.education"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "assets/icon.png",
+      "category": "Education"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ysnbs",
+        "repo": "MindPing"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ysnbs/MindPing.git"
+  },
+  "homepage": "https://github.com/ysnbs/MindPing"
+}
