@@ -22,7 +22,10 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(boot);
 }
 
-if (process.platform === 'win32') app.setAppUserModelId(APP_ID); // required for Windows toasts
+// Windows only shows toasts from an app ID that a Start-menu shortcut registers. The installer creates that
+// shortcut for APP_ID; when running from source (npm start / npm run dev) there is none, so Windows would
+// silently drop every notification. In that case use the Electron executable path, which Windows accepts.
+if (process.platform === 'win32') app.setAppUserModelId(app.isPackaged ? APP_ID : process.execPath);
 
 function boot() {
   store.load();
@@ -114,6 +117,7 @@ function notify({ title, body, questionId }) {
   liveNotifications.add(n);
   n.on('click', () => (questionId ? openQuiz(questionId) : openSettings()));
   n.on('close', () => liveNotifications.delete(n));
+  n.on('failed', (_e, error) => console.error('[MindPing] notification failed:', error)); // Windows only
   n.show();
   setTimeout(() => liveNotifications.delete(n), 6 * 60 * 60 * 1000);
 }
@@ -192,6 +196,10 @@ function refreshTray(s) {
         type: 'checkbox',
         checked: !!s.openAtLogin,
         click: (item) => setOpenAtLogin(item.checked),
+      },
+      {
+        label: 'Send a test notification',
+        click: () => notify({ title: 'MindPing', body: 'Notifications work. Your questions will appear like this.', questionId: null }),
       },
       { label: 'Quit', click: () => app.quit() },
     ]),
