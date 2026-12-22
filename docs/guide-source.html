@@ -83,7 +83,7 @@
 <section class="chap">
 <h2>1. Présentation du projet</h2>
 <h3>Le problème</h3>
-<p>Le « brain rot », c'est le temps perdu à faire défiler des vidéos courtes sans rien retenir. L'idée de MindPing : remplacer ces moments par une petite dose d'apprentissage, <b>une question par heure</b>, envoyée directement par le système.</p>
+<p>Le « brain rot », c'est le temps perdu à faire défiler des vidéos courtes sans rien retenir. L'idée de MindPing : remplacer ces moments par une petite dose d'apprentissage, <b>une question à intervalle régulier</b> (1 heure par défaut, réglable), envoyée directement par le système.</p>
 
 <h3>Ce que fait l'application</h3>
 <ol class="flow">
@@ -93,7 +93,7 @@
   <li>L'IA génère des <b>QCM</b> (4 choix, une seule bonne réponse, une explication), par lots de 10.</li>
   <li>Une <b>notification système</b> affiche la question. Un clic ouvre une petite fenêtre de quiz.</li>
   <li>L'utilisateur répond et voit tout de suite si c'est juste, avec l'explication.</li>
-  <li>La question suivante arrive <b>1 heure après la réponse</b>.</li>
+  <li>La question suivante arrive <b>après le délai choisi</b>, compté à partir de la réponse : 15 min, 30 min, 1 h, 1 h 30, 2 h… ou une durée personnalisée (1 heure par défaut).</li>
   <li>À tout moment, il peut <b>mettre en pause</b>, <b>reprendre</b> ou <b>changer de sujet</b>.</li>
 </ol>
 
@@ -103,7 +103,7 @@
   <tr><td>Application de bureau <b>Electron</b>, dans la barre des tâches (tray)</td><td>Les notifications sont natives sur Windows, macOS et Linux. L'application tourne en arrière-plan sans fenêtre ouverte.</td></tr>
   <tr><td>Clic sur la notification → <b>fenêtre de quiz</b></td><td>Les boutons dans les notifications sont limités (2 maximum sur macOS). Une fenêtre fonctionne pareil partout.</td></tr>
   <tr><td>Chaque utilisateur met <b>sa propre clé</b> et son modèle</td><td>Aucun serveur à payer ni à maintenir, et l'application peut être publiée sans risque pour une clé personnelle.</td></tr>
-  <tr><td>« 1 h <b>après la réponse</b> », et non « toutes les heures fixes »</td><td>Les questions ne s'accumulent pas si l'utilisateur est absent.</td></tr>
+  <tr><td>Le délai compte <b>à partir de la réponse</b>, pas à heure fixe, et c'est l'utilisateur qui le choisit</td><td>Les questions ne s'accumulent pas si l'utilisateur est absent.</td></tr>
 </table>
 </section>
 
@@ -215,7 +215,7 @@ npm install --save-dev electron electron-builder cross-env</pre>
 <pre class="code" data-file="package.json" data-start="&quot;scripts&quot;" data-end="  },"></pre>
 <ul>
   <li><code>npm start</code> lance l'application normalement.</li>
-  <li><code>npm run dev</code> la lance avec un intervalle d'<b>1 minute</b> au lieu d'1 heure, grâce à la variable <code>LEARN_INTERVAL_MS</code>. C'est indispensable pour tester sans attendre.</li>
+  <li><code>npm run dev</code> la lance avec un intervalle d'<b>1 minute</b> quel que soit le délai choisi, grâce à la variable <code>LEARN_INTERVAL_MS</code>. C'est indispensable pour tester sans attendre.</li>
   <li><code>npm test</code> lance les tests, et <code>npm run dist</code> crée l'installateur Windows.</li>
 </ul>
 </section>
@@ -256,13 +256,17 @@ npm install --save-dev electron electron-builder cross-env</pre>
 <section class="chap">
 <h2><span class="step">Étape 4</span> Le moteur : <code>src/scheduler.js</code></h2>
 <h3>Les constantes de temps</h3>
-<pre class="code" data-file="src/scheduler.js" data-start="const INTERVAL_MS" data-end="const LOW_BUFFER"></pre>
-<p>On ne programme <b>pas</b> un seul <code>setTimeout</code> d'une heure, car il est perdu si l'ordinateur se met en veille ou si l'application redémarre. On garde plutôt l'heure prévue (<code>nextDueAt</code>) dans le fichier, et une <b>vérification toutes les minutes</b> compare cette heure à l'heure actuelle.</p>
+<p>Le délai entre deux questions est un <b>réglage de l'utilisateur</b> (<code>settings.intervalMinutes</code>, 60 par défaut). La fonction <code>intervalMs()</code> le lit à chaque fois ; la variable <code>LEARN_INTERVAL_MS</code> le remplace pendant les tests.</p>
+<pre class="code" data-file="src/scheduler.js" data-start="const ENV_INTERVAL_MS" data-end="const resumeDelayMs"></pre>
+<h3>Changer le délai</h3>
+<p>Quand l'utilisateur choisit un nouveau délai (fenêtre Paramètres → « Rhythm », ou menu du tray), la valeur est vérifiée (entre 5 minutes et 24 heures) puis enregistrée. La question déjà programmée est <b>décalée</b> : elle arrive maintenant « dernière réponse + nouveau délai ».</p>
+<pre class="code" data-file="src/scheduler.js" data-start="function setIntervalMinutes" data-end="=}"></pre>
+<p>On ne programme <b>pas</b> un seul long <code>setTimeout</code>, car il est perdu si l'ordinateur se met en veille ou si l'application redémarre. On garde plutôt l'heure prévue (<code>nextDueAt</code>) dans le fichier, et une <b>vérification toutes les minutes</b> compare cette heure à l'heure actuelle.</p>
 <h3>Le « tick » : la vérification de chaque minute</h3>
 <p>Dans l'ordre, le tick fait ceci :</p>
 <ul>
   <li>Il ne fait rien si l'application n'est pas en état <code>running</code>, par exemple en pause.</li>
-  <li>Si une question attend déjà une réponse, il envoie au plus un <b>rappel par heure</b>. Les notifications ne s'empilent pas.</li>
+  <li>Si une question attend déjà une réponse, il envoie au plus un <b>rappel par délai</b>. Les notifications ne s'empilent pas.</li>
   <li>Si l'heure n'est pas encore venue, il prépare simplement des questions en réserve.</li>
   <li>Sinon, il prend la prochaine question non répondue et envoie la notification. S'il n'en reste plus, le sujet est terminé.</li>
 </ul>
@@ -270,7 +274,7 @@ npm install --save-dev electron electron-builder cross-env</pre>
 <h3>La réserve de questions (<code>ensureBuffer</code>)</h3>
 <p>Quand il reste moins de 3 questions prêtes, on demande le lot suivant <b>en arrière-plan</b>. La notification n'attend donc jamais le réseau. Une « promesse-verrou » empêche deux requêtes simultanées :</p>
 <pre class="code" data-file="src/scheduler.js" data-start="async function ensureBuffer" data-end="=  }"></pre>
-<h3>La règle « 1 heure après la réponse »</h3>
+<h3>La règle « délai choisi après la réponse »</h3>
 <pre class="code" data-file="src/scheduler.js" data-start="function answer(" data-end="st.nextDueAt"></pre>
 <h3>Pause, reprise, changement de sujet</h3>
 <pre class="code" data-file="src/scheduler.js" data-start="function resume" data-end="=}"></pre>
@@ -344,7 +348,7 @@ npm install --save-dev electron electron-builder cross-env</pre>
   <li><b>ensureBuffer → groq.generateBatch</b> : 10 questions sont validées puis sauvegardées par <b>store</b>.</li>
   <li>L'état passe à <code>running</code> avec <code>nextDueAt = maintenant</code>, et <b>tick()</b> envoie la première notification.</li>
   <li>L'utilisateur clique sur la notification → <b>main.openQuiz(id)</b> → <b>quiz.js</b> demande la question (sans la réponse).</li>
-  <li>L'utilisateur clique sur B → <b>scheduler.answer</b> corrige, puis <code>nextDueAt = maintenant + 1 h</code>.</li>
+  <li>L'utilisateur clique sur B → <b>scheduler.answer</b> corrige, puis <code>nextDueAt = maintenant + délai choisi</code>.</li>
   <li>Toutes les minutes, <b>tick()</b> vérifie l'heure. La réserve est complétée en arrière-plan.</li>
   <li>Quand toutes les questions ont une réponse, une notification affiche « Topic complete » avec le score, puis propose un nouveau sujet ou 10 questions de plus.</li>
 </ol>
@@ -356,12 +360,12 @@ npm install --save-dev electron electron-builder cross-env</pre>
 <h3>Tests automatiques</h3>
 <p>Le moteur est testé <b>sans Electron et sans Internet</b>. On remplace le module <code>electron</code> par un faux, et <code>fetch</code> par une fausse API Groq qui renvoie des questions prévisibles (plus une question invalide, pour vérifier qu'elle est rejetée) :</p>
 <pre class="code" data-file="test/engine.test.js" data-start="test('answer: grades" data-end="=});"></pre>
-<p>Les 7 tests vérifient les points suivants :</p>
+<p>Les 51 tests (8 fichiers) vérifient notamment :</p>
 <ul>
   <li>la clé est chiffrée et n'est jamais exposée ;</li>
   <li>le nombre de questions est borné selon la largeur du sujet ;</li>
   <li>les questions invalides sont rejetées ;</li>
-  <li>la question suivante arrive 1 h après la réponse ;</li>
+  <li>la question suivante arrive après le délai choisi (tests dans <code>interval.test.js</code>) ;</li>
   <li>la bonne réponse reste cachée avant la réponse ;</li>
   <li>la pause et la reprise fonctionnent ;</li>
   <li>le sujet se termine, et le changement de sujet archive l'ancien.</li>
@@ -412,7 +416,7 @@ npm install --save-dev electron electron-builder cross-env</pre>
 <h3>Pistes d'amélioration</h3>
 <ul>
   <li>Répétition espacée : reposer plus tard les questions ratées.</li>
-  <li>Choisir l'intervalle (30 min, 1 h, 2 h) et des heures calmes (pas de question la nuit).</li>
+  <li>Des heures calmes (pas de question la nuit).</li>
   <li>Exporter les questions ratées en fiches de révision.</li>
   <li>Interface en français et en anglais.</li>
 </ul>
