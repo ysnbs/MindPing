@@ -80,6 +80,7 @@ function render(s) {
   if (document.activeElement !== $('model-input')) $('model-input').value = s.model || '';
   $('key-input').placeholder = s.hasApiKey ? 'Saved — paste a new key to replace it' : 'gsk_…';
   $('login-check').checked = !!s.openAtLogin;
+  renderInterval(s.intervalMinutes);
 
   show($('history-section'), s.history && s.history.length > 0);
   $('history').replaceChildren(
@@ -125,6 +126,59 @@ $('test-btn').addEventListener('click', () =>
     setMsg('conn-msg', 'Connected. The key and model work.', 'ok');
   }, 'conn-msg'),
 );
+
+// ---- Rhythm (delay between questions) ----
+function fmtMinutes(m) {
+  const h = Math.floor(m / 60);
+  const min = m % 60;
+  if (!h) return `${min} min`;
+  return min ? `${h} h ${min} min` : `${h} h`;
+}
+
+function renderInterval(minutes) {
+  const sel = $('interval-select');
+  if (!minutes || document.activeElement === sel) return;
+  const preset = [...sel.options].some((o) => o.value === String(minutes));
+  if (preset) {
+    sel.value = String(minutes);
+    if (!$('custom-interval').contains(document.activeElement)) show($('custom-interval'), false);
+  } else {
+    sel.value = 'custom';
+    show($('custom-interval'), true);
+    if (!$('custom-interval').contains(document.activeElement)) {
+      $('custom-hours').value = Math.floor(minutes / 60);
+      $('custom-minutes').value = minutes % 60;
+    }
+  }
+}
+
+async function applyInterval(minutes) {
+  try {
+    const m = await api.setIntervalMinutes(minutes);
+    setMsg('interval-msg', `Saved. A new question ${fmtMinutes(m)} after each answer.`, 'ok');
+  } catch (e) {
+    setMsg('interval-msg', e.message, 'err');
+  }
+}
+
+$('interval-select').addEventListener('change', (e) => {
+  if (e.target.value === 'custom') {
+    const cur = (state && state.intervalMinutes) || 60;
+    $('custom-hours').value = Math.floor(cur / 60);
+    $('custom-minutes').value = cur % 60;
+    show($('custom-interval'), true);
+    $('custom-hours').focus();
+    return;
+  }
+  show($('custom-interval'), false);
+  applyInterval(Number(e.target.value));
+});
+
+$('custom-save').addEventListener('click', () => {
+  const h = Number($('custom-hours').value) || 0;
+  const m = Number($('custom-minutes').value) || 0;
+  applyInterval(h * 60 + m);
+});
 
 $('keys-link').addEventListener('click', () => api.openExternal('https://console.groq.com/keys'));
 $('login-check').addEventListener('change', (e) => api.setOpenAtLogin(e.target.checked));

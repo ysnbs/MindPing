@@ -148,6 +148,22 @@ function statusLabel(s) {
   }
 }
 
+const INTERVAL_PRESETS = [15, 30, 45, 60, 90, 120, 180, 240];
+
+// Presets, plus the user's custom value if it isn't one of them.
+function intervalChoices(current) {
+  const list = INTERVAL_PRESETS.includes(current) || !current ? INTERVAL_PRESETS : [...INTERVAL_PRESETS, current];
+  return [...list].sort((a, b) => a - b);
+}
+
+function formatMinutes(m) {
+  if (!m) return '';
+  const h = Math.floor(m / 60);
+  const min = m % 60;
+  if (!h) return `${min} min`;
+  return min ? `${h} h ${min} min` : `${h} h`;
+}
+
 function refreshTray(s) {
   if (!tray) return;
   const topicLine = s.topic ? `${s.topic.title} — ${s.progress.answered}/${s.progress.total}` : 'MindPing';
@@ -162,6 +178,15 @@ function refreshTray(s) {
       { label: 'Resume learning', visible: s.status === 'paused', click: () => scheduler.resume() },
       { label: 'Open MindPing / change topic', click: () => openSettings() },
       { type: 'separator' },
+      {
+        label: `New question every: ${formatMinutes(s.intervalMinutes)}`,
+        submenu: intervalChoices(s.intervalMinutes).map((m) => ({
+          label: formatMinutes(m),
+          type: 'radio',
+          checked: m === s.intervalMinutes,
+          click: () => scheduler.setIntervalMinutes(m),
+        })),
+      },
       {
         label: 'Start at login',
         type: 'checkbox',
@@ -205,6 +230,7 @@ handle('settings:test', async ({ apiKey, model }) => {
   return true;
 });
 handle('settings:openAtLogin', (on) => setOpenAtLogin(on));
+handle('settings:interval', (minutes) => scheduler.setIntervalMinutes(minutes));
 handle('topic:start', (text) => scheduler.startTopic(text));
 handle('topic:pause', () => scheduler.pause());
 handle('topic:resume', () => scheduler.resume());

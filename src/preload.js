@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('mindping', {
   saveSettings: (s) => call('settings:save', s),
   testConnection: (s) => call('settings:test', s),
   setOpenAtLogin: (on) => call('settings:openAtLogin', on),
+  setIntervalMinutes: (minutes) => call('settings:interval', minutes),
   startTopic: (text) => call('topic:start', text),
   pause: () => call('topic:pause'),
   resume: () => call('topic:resume'),

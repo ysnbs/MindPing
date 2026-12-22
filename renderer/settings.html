@@ -10,7 +10,7 @@
     <main class="wrap">
       <header>
         <h1 class="wordmark">Mind<span>Ping</span></h1>
-        <p class="muted small">One question an hour instead of another scroll.</p>
+        <p class="muted small">One question at a time instead of another scroll.</p>
       </header>
 
       <!-- Current topic / start a topic -->
@@ -41,6 +41,32 @@
           </div>
           <p id="run-msg" class="msg" role="status"></p>
         </div>
+      </section>
+
+      <!-- Rhythm: delay between an answer and the next question -->
+      <section>
+        <h2>Rhythm</h2>
+        <label for="interval-select">New question every</label>
+        <select id="interval-select">
+          <option value="15">15 min</option>
+          <option value="30">30 min</option>
+          <option value="45">45 min</option>
+          <option value="60">1 h</option>
+          <option value="90">1 h 30 min</option>
+          <option value="120">2 h</option>
+          <option value="180">3 h</option>
+          <option value="240">4 h</option>
+          <option value="custom">Custom…</option>
+        </select>
+        <div id="custom-interval" class="row" hidden>
+          <input id="custom-hours" type="number" min="0" max="24" step="1" aria-label="Hours" />
+          <span class="muted">h</span>
+          <input id="custom-minutes" type="number" min="0" max="59" step="5" aria-label="Minutes" />
+          <span class="muted">min</span>
+          <button id="custom-save">Apply</button>
+        </div>
+        <p class="muted small">Counted from your last answer. Changing it also moves the next question.</p>
+        <p id="interval-msg" class="msg" role="status"></p>
       </section>
 
       <!-- Groq connection -->
